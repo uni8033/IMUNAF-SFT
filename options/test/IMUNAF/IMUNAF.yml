@@ -1,0 +1,59 @@
+# ------------------------------------------------------------------------
+# Copyright (c) 2022 megvii-model. All Rights Reserved.
+# ------------------------------------------------------------------------
+# Modified from BasicSR (https://github.com/xinntao/BasicSR)
+# Copyright 2018-2020 BasicSR Authors
+# ------------------------------------------------------------------------
+# general settings
+name: IMUNAF-2-new-realtest2-iter100000
+model_type: ImageRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 42
+
+datasets:
+
+  val:
+    name: DJIsat-test
+    type: imu_dataset
+    dataroot_gt:       "/XYAIFS00/HDD_POOL/sysu_wangzh/sysu_wangzh_1/zhh/DIP/test/gt"                       #'*/png_1280_960/*.png'
+    dataroot_lq:       "/XYAIFS00/HDD_POOL/sysu_wangzh/sysu_wangzh_1/zhh/DIP/test/lq" #'*/blur/wonoise/*.png'
+    dataroot_imu:      "/XYAIFS00/HDD_POOL/sysu_wangzh/sysu_wangzh_1/zhh/DIP/test/imu"
+    io_backend:
+      type: disk
+
+network_g:
+  type: NAFNet
+  width: 32
+  img_channel: 6
+  enc_blk_nums: [1,1,1,14]
+  dec_blk_nums: [1,1,1,1]
+
+# path
+path:
+  pretrain_network_g: ./experiments/IMUNAF-new-train-1107/models/net_g_92000.pth
+  strict_load_g: true
+  resume_state_g: ~
+
+
+# validation settings
+val:
+  save_img: true
+  grids: false
+
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 2950
